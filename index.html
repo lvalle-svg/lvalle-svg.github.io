@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control de Luz - ESP32</title>
+  <title>Control de Luz - ESP32 (MQTT WSS)</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -24,38 +25,46 @@
     }
     h2 {
       margin-top: 0;
-      margin-bottom: 18px;
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    input {
-      flex: 1;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.95rem;
-    }
-    .save-btn {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 8px;
-      background: #2563eb;
-      color: #ffffff;
-      font-weight: bold;
-      cursor: pointer;
+      margin-bottom: 16px;
     }
     .status {
       font-size: 1.15rem;
       font-weight: bold;
       margin: 16px 0 22px;
-      color: #475569;
+      color: #d97706;
     }
     .action-btn {
       width: 100%;
       padding: 14px;
+      margin: 8px 0;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: #ffffff;
+    }
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .on { background: #16a34a; }
+    .off { background: #dc2626; }
+    .note {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: #64748b;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Control de Luz</h2>
+    <div id="status" class="status">Conectando al servidor seguro...</div>
+
+    <button id="btnOn" class="action-btn on" onclick="publishCommand('ON')" disabled>ENCENDER</button>
+    <button id="btnOff" class="action-btn off" onclick="publishCommand('OFF')" disabled>AP
       margin: 8px 0;
       font-size: 1.05rem;
       font-weight: bold;
