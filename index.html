@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Luz - ESP32</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px 16px;
+      margin: 0;
+      background: #f4f6f9;
+      color: #111827;
+    }
+    .card {
+      max-width: 380px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 18px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .save-btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .status {
+      font-size: 1.15rem;
+      font-weight: bold;
+      margin: 16px 0 22px;
+      color: #475569;
+    }
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: #ffffff;
+    }
+    .on { background: #16a34a; }
+    .off { background: #dc2626; }
+    .note {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: #64748b;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Control de Luz</h2>
+
+    <div class="row">
+      <input id="espIp" type="text" placeholder="http://192.168.1.50" />
+      <button class="save-btn" onclick="saveIp()">Guardar</button>
+    </div>
+
+    <div id="status" class="status">Estado: Listo</div>
+
+    <button class="action-btn on" onclick="sendCommand('/on', true)">ENCENDER</button>
+    <button class="action-btn off" onclick="sendCommand('/off', false)">APAGAR</button>
+
+    <div class="note">
+      Ingresa la dirección del ESP32 (por ejemplo, <code>http://192.168.1.50</code>). Si abres esta página desde GitHub Pages (HTTPS), el navegador puede bloquear el acceso a una IP local HTTP.
+    </div>
+  </div>
+
+  <script>
+    const ipInput = document.getElementById("espIp");
+    const statusEl = document.getElementById("status");
+
+    const savedIp = localStorage.getItem("esp32_url");
+    if (savedIp) {
+      ipInput.value = savedIp;
+    }
+
+    function getBaseUrl() {
+      let url = ipInput.value.trim();
+      if (!url) return "";
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = "http://" + url;
+      }
+      return url.replace(/\/+$/, "");
+    }
+
+    function saveIp() {
+      const url = getBaseUrl();
+      if (!url) {
+        statusEl.textContent = "Estado: Ingresa una IP válida";
+        statusEl.style.color = "#dc2626";
+        return;
+      }
+      ipInput.value = url;
+      localStorage.setItem("esp32_url", url);
+      statusEl.textContent = "Estado: IP guardada";
+      statusEl.style.color = "#2563eb";
+    }
+
+    async function sendCommand(path, isOn) {
+      const baseUrl = getBaseUrl();
+      if (!baseUrl) {
+        statusEl.textContent = "Estado: Falta la IP del ESP32";
+        statusEl.style.color = "#dc2626";
+        return;
+      }
+
+      localStorage.setItem("esp32_url", baseUrl);
+
+      try {
+        await fetch(baseUrl + path, {
+          method: "GET",
+          mode: "no-cors"
+        });
+        statusEl.textContent = isOn ? "Estado: ENCENDIDA (enviado)" : "Estado: APAGADA (enviado)";
+        statusEl.style.color = isOn ? "#16a34a" : "#dc2626";
+      } catch (err) {
+        statusEl.textContent = "Estado: Error de conexión";
+        statusEl.style.color = "#dc2626";
+      }
+    }
+  </script>
+</body>
+</html>
